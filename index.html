@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Expense Tracker</h1>
+
+        <div class="card">
+            <h2>1. Add Expense</h2>
+            <form id="addForm">
+                <div class="row">
+                    <div class="field">
+                        <label for="year">Year</label>
+                        <input type="number" id="year" placeholder="2026" required>
+                    </div>
+                    <div class="field">
+                        <label for="month">Month (1-12)</label>
+                        <input type="number" id="month" min="1" max="12" placeholder="12" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <input type="text" id="category" maxlength="29" placeholder="Food" required>
+                    </div>
+                    <div class="field">
+                        <label for="amount">Amount</label>
+                        <input type="number" id="amount" step="any" placeholder="250" required>
+                    </div>
+                </div>
+                <button type="submit">Add Expense</button>
+                <p id="addMsg" class="msg"></p>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>2. Show All Expenses (<span id="count">0</span>/100)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Year-Month</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="expenseList">
+                    <tr><td colspan="4" class="empty">No expenses yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>3. Monthly Total</h2>
+            <form id="totalForm">
+                <div class="row">
+                    <div class="field">
+                        <label for="tYear">Year</label>
+                        <input type="number" id="tYear" placeholder="2026" required>
+                    </div>
+                    <div class="field">
+                        <label for="tMonth">Month (1-12)</label>
+                        <input type="number" id="tMonth" min="1" max="12" placeholder="12" required>
+                    </div>
+                </div>
+                <button type="submit">Calculate Total</button>
+            </form>
+            <p id="totalResult" class="total-box"></p>
+        </div>
+    </div>
+
+    <script>
+        const e = [];
+        let n = 0;
+
+        const addForm = document.getElementById("addForm");
+        const totalForm = document.getElementById("totalForm");
+        const expenseList = document.getElementById("expenseList");
+        const countEl = document.getElementById("count");
+        const addMsg = document.getElementById("addMsg");
+        const totalResult = document.getElementById("totalResult");
+
+        function showAll() {
+            countEl.textContent = n;
+            if (n === 0) {
+                expenseList.innerHTML = '<tr><td colspan="4" class="empty">No expenses yet.</td></tr>';
+                return;
+            }
+            expenseList.innerHTML = "";
+            for (let i = 0; i < n; i++) {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${i + 1}</td>
+                    <td>${e[i].year}-${e[i].month}</td>
+                    <td>${e[i].category}</td>
+                    <td>${e[i].amount}</td>
+                `;
+                expenseList.appendChild(row);
+            }
+        }
+
+        addForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (n < 100) {
+                e[n] = {
+                    year: parseInt(document.getElementById("year").value, 10),
+                    month: parseInt(document.getElementById("month").value, 10),
+                    category: document.getElementById("category").value.trim(),
+                    amount: parseFloat(document.getElementById("amount").value)
+                };
+                n++;
+                addMsg.textContent = "Added!";
+                addForm.reset();
+                showAll();
+            } else {
+                addMsg.textContent = "Full (limit 100 reached)";
+            }
+        });
+
+        totalForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const y = parseInt(document.getElementById("tYear").value, 10);
+            const m = parseInt(document.getElementById("tMonth").value, 10);
+            let sum = 0;
+
+            for (let i = 0; i < n; i++) {
+                if (e[i].year === y && e[i].month === m) {
+                    sum = sum + e[i].amount;
+                }
+            }
+            totalResult.textContent = `Total for ${y}-${m}: ${sum}`;
+        });
+    </script>
+</body>
+</html>
